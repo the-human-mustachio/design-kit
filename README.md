@@ -60,7 +60,7 @@ Every path is relative to the config's folder.
 | Path | What it is |
 |---|---|
 | `tokens.json` | The tokens, in the [W3C Design Tokens format](https://www.designtokens.org/): `$value`, `$type` (on a token or its group), `$description`, aliases as `{group.key}`. A token's key is its CSS name. Each colour, shadow, dimension and font family becomes `--<key>`, and each typography token becomes the class `.<key>`. `$extensions["design-kit"]` holds the system's name, version and themes, and a type style's sample text |
-| `src/index.jsx` | The components: a module whose default export is the namespace object (`{ Button, … }`). It imports React as usual. In the boards' bundle the import reads the page's React; the app's module leaves it as an import |
+| `src/index.jsx` | The components: a module whose default export is the namespace object (`{ Button, … }`). It imports React as usual, and may import a library, which both builds bundle. In the boards' bundle an import of React or ReactDOM reads the page's; the app's module leaves them as imports |
 | `src/bundle.css` | The components' stylesheet. Every variable it uses must be a token, set in the stylesheet, or set inline by a component, or the build refuses it |
 | `components/<Name>/` | One folder per component, holding three files:<br>`README.md` is its guide.<br>`<Name>.stories.js` holds its stories (below).<br>`<Name>.d.ts` holds its props. |
 | `stories/` | What the stories share, and `preview.css`, the frame they render in |
@@ -124,7 +124,7 @@ An arg that is an element or a function gets no control, and nor does a story wh
 width. A function story's elements sit straight in the system's frame (`.pv` in `stories/preview.css`).
 
 **In Storybook.** The same files open in Storybook if its `preview.js` gives a story what the kit's preview page does:
-`window.React`, the namespace on `window`, and the system's stylesheets.
+`window.React` and `window.ReactDOM`, the namespace on `window`, and the system's stylesheets.
 
 ## Boards
 

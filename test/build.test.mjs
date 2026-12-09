@@ -135,6 +135,22 @@ test('build --check: exit 1 while anything built differs from disk, 0 after a bu
   assert.match(fresh.out, /Everything built is as on disk\./);
 });
 
+test('a library that calls React as it loads is bundled, and the build still reads the components', async (t) => {
+  const { dir, config, at } = copyExample(t);
+  // As dnd-kit does: a context made as the module loads, and ReactDOM's own functions.
+  fs.writeFileSync(at('system/src/library.js'), "import { createContext } from 'react';\nimport { createPortal } from 'react-dom';\nexport const Ctx = createContext('made at load');\nexport const portal = createPortal;\n");
+  edit(at('system/src/index.jsx'), (s) => s
+    .replace("import React, { useState } from 'react';", "import React, { useState } from 'react';\nimport { Ctx, portal } from './library.js';\nconst Library = { Ctx, portal };")
+    .replace('export default { Button, Badge, Card, CardHeader };', 'export default { Button, Badge, Card, CardHeader, Library };'));
+  const r = await build(config);
+  assert.deepEqual(r.errors, []);
+  // The boards' bundle reads them from the page, and the app's module leaves them to the app.
+  assert.match(r.js, /window\.ReactDOM/);
+  const esm = r.files[path.join(dir, 'system/dist/index.mjs')];
+  assert.match(esm, /\bLibrary\d* as Library\b/);
+  assert.match(esm, /from "react-dom"/);
+});
+
 test('a story that throws fails the build', async (t) => {
   const { config, at } = copyExample(t);
   edit(at('system/components/Badge/Badge.stories.js'), (s) => s + "\nexport const Broken = () => { throw new Error('boom'); };\n");
