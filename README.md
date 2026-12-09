@@ -73,7 +73,7 @@ The build writes these files to `dist/`:
 - `tokens.css`.
 - `bundle.js`, which puts the namespace on `window.<namespace>` for a page that has React.
 - `bundle.css`.
-- `index.mjs`, the same components as an ES module that imports React, for an app.
+- `index.mjs`, the same components as an ES module that imports React, for an app: the namespace as its default export, and each of its members by name (`import { Button } from …`), as `index.d.ts` declares them.
 - `index.d.ts`, every component's types.
 
 It writes a file only when its content changes. It refuses three kinds of token error: an alias to no token, a key

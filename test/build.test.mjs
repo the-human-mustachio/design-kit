@@ -90,14 +90,20 @@ test('the boards\' bundle reads React from the page, and holds none of its own',
   assert.deepEqual(made, [win.Ex.CardHeader, 'div', 'section']);
 });
 
-test('the app\'s module imports React and renders on a server', async (t) => {
-  const { dir, config } = copyExample(t);
+test('the app\'s module imports React, exports each component by name, and renders on a server', async (t) => {
+  const { dir, config, at } = copyExample(t);
+  // A system's index.jsx need only default-export its namespace (README → A design system's folder).
+  edit(at('system/src/index.jsx'), (s) => s.replace(/^export function /gm, 'function '));
   const r = await build(config);
   // Beside the kit, so its import of react resolves to the kit's.
   const out = fs.mkdtempSync(path.join(KIT, 'test', '.out-'));
   t.after(() => fs.rmSync(out, { recursive: true, force: true }));
   fs.writeFileSync(path.join(out, 'index.mjs'), r.files[path.join(dir, 'system/dist/index.mjs')]);
-  const Ex = (await import(pathToFileURL(path.join(out, 'index.mjs')).href)).default;
+  const mod = await import(pathToFileURL(path.join(out, 'index.mjs')).href);
+  const Ex = mod.default;
+  // Each member is a named export too, as index.d.ts declares it.
+  assert.deepEqual(Object.keys(mod).filter((k) => k !== 'default').sort(), Object.keys(Ex).sort());
+  for (const k of Object.keys(Ex)) assert.equal(mod[k], Ex[k], k);
   const React = require('react'), { renderToStaticMarkup } = require('react-dom/server');
   assert.equal(renderToStaticMarkup(React.createElement(Ex.Card, { title: 'T', collapsible: true }, 'Body')),
     '<section class="ex-card" aria-label="T"><header class="ex-card__head"><h2 class="ex-card__title text-body">T</h2><button type="button" class="ex-card__toggle" aria-expanded="true">Hide</button></header><div class="ex-card__body">Body</div></section>');
